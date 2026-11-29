@@ -18,6 +18,17 @@ SAMPLE_SRT = """1
 
 
 class SrtParseTest(unittest.TestCase):
+    _tmp = []
+
+    def tearDown(self):
+        import os
+        for f in self._tmp:
+            try:
+                os.unlink(f)
+            except OSError:
+                pass
+        self._tmp.clear()
+
     def test_parses_two_cues(self):
         cues = check_av.srt_parse(self._write(SAMPLE_SRT))
         self.assertEqual(len(cues), 2)
@@ -37,6 +48,7 @@ class SrtParseTest(unittest.TestCase):
         f = tempfile.NamedTemporaryFile('w', suffix='.srt', delete=False, encoding='utf-8')
         f.write(text)
         f.close()
+        SrtParseTest._tmp.append(f.name)
         return f.name
 
 
