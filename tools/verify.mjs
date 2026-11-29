@@ -8,6 +8,7 @@
 // 退出码: 0 全过；1 有失败。
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -56,9 +57,10 @@ if (ledgerPath && PY) {
   }
 }
 
-// 3) 提示预算（可选）
+// 3) 提示预算（可选）——输出写到系统临时目录，不落在仓库里
 if (selfDir) {
-  const b = run(process.execPath, [join(ROOT, 'tools', 'prompt_budget.mjs'), resolve(process.cwd(), selfDir)])
+  const tmpOut = join(tmpdir(), 'prompt-budget-check.md')
+  const b = run(process.execPath, [join(ROOT, 'tools', 'prompt_budget.mjs'), resolve(process.cwd(), selfDir), tmpOut])
   const line = (/每轮实际注入[^\n]*/.exec(b.out) || [])[0]
   const num = (/≈ \*\*(\d+)\*\*/.exec(b.out) || [])[1]
   rows.push({ name: '提示预算', ok: b.ok, detail: line ? line.replace(/\*\*/g, '') : '没拿到输出', info: num ? `${num} tokens/轮` : undefined })
