@@ -14,7 +14,7 @@ const args = process.argv.slice(2)
 const take = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null }
 const media = args[0]
 const ledger = take('--ledger')
-const out = take('--out') || '交付看板-自动.md'
+const out = take('--out') || (media ? media.replace(/\.[^.]+$/, '') + '.board.md' : '交付看板-自动.md')
 if (!media || !existsSync(media)) {
   console.error('用法: node tools/board.mjs <视频|音频> [--ledger 账本.jsonl] [--out 看板.md]')
   process.exit(2)
