@@ -65,8 +65,12 @@ def check_line(i: int, line: str):
     is_reconciliation = kind in VERDICT_KINDS and (text.startswith("对账：") or text.startswith("对账:"))
     if is_reconciliation:
         rid = str(rec.get("id", ""))
-        if not rec.get("check_id") and rid not in LEGACY_RECONCILIATION:
-            return (i, "reject", "对账缺 check_id（追不到被核销的预测）")
+        # 能追到预测即可：优先 check_id；没有 check_id 时，refs 指回那条预测也算
+        # （2026-11-29 起：旧版 self_predict 只写 refs，不写 check_id）
+        refs = rec.get("refs") or []
+        traceable = any(isinstance(r, str) and r.startswith("e") for r in refs)
+        if not rec.get("check_id") and not traceable and rid not in LEGACY_RECONCILIATION:
+            return (i, "reject", "对账缺 check_id / refs（追不到被核销的预测）")
     elif kind in VERDICT_KINDS and not has_invalid_if(rec):
         return (i, "reject", "判断类缺失效条件（算错的条件）")
     if not has_evidence(rec):
