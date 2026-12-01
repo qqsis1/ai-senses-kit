@@ -1,8 +1,41 @@
 // 进门提示预算：先把"每轮都带进上下文的东西"量出来，再谈改。
-// 用法: node tools/prompt_budget.mjs [自我目录] [输出文件]
-//   默认：./自我  →  ./提示预算.md
+// 用法:
+//   node tools/prompt_budget.mjs [自我目录] [输出文件]   # 估每轮注入（估，不是证据）
+//   node tools/prompt_budget.mjs --usage [--days 30]     # 读 DSH 用量账本，算真实缓存命中率
+// 注意：估算只用于相对比较；判据要用 --usage 的真实数（服务端给的 cacheReadTokens）。
 import { readFileSync, existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { homedir } from 'node:os'
+
+const DSH_HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
+
+if (process.argv.includes('--usage')) {
+  const i = process.argv.indexOf('--days')
+  const days = i >= 0 ? Number(process.argv[i + 1]) || 30 : 30
+  const p = join(DSH_HOME, 'dsh-usage', 'usage-ledger.json')
+  if (!existsSync(p)) { console.error('没有用量账本:', p); process.exit(2) }
+  const j = JSON.parse(readFileSync(p, 'utf8'))
+  const keys = Object.keys(j.days || {}).sort().slice(-days)
+  const agg = {}
+  for (const k of keys) {
+    for (const [prov, models] of Object.entries(j.days[k] || {})) {
+      for (const [model, u] of Object.entries(models || {})) {
+        const id = `${prov}/${model}`
+        const a = agg[id] || (agg[id] = { input: 0, cacheRead: 0, cacheWrite: 0, out: 0, calls: 0, cost: 0 })
+        a.input += u.inputTokens || 0; a.cacheRead += u.cacheReadTokens || 0
+        a.cacheWrite += u.cacheWriteTokens || 0; a.out += u.outputTokens || 0
+        a.calls += u.calls || 0; a.cost += u.cost || 0
+      }
+    }
+  }
+  console.log(`真实用量（最近 ${keys.length} 天，来自 ${p}）`)
+  for (const [id, a] of Object.entries(agg)) {
+    const hit = a.cacheRead / (a.input + a.cacheRead || 1)
+    console.log(`- ${id}: ${a.calls} 次调用，输入 ${a.input}，缓存读 ${a.cacheRead}，缓存命中 ${(hit * 100).toFixed(1)}%，写入 ${a.cacheWrite}，成本 ${a.cost.toFixed(2)}`)
+  }
+  console.log('\n注：命中率 = cacheRead / (input + cacheRead)，跟 DSH 的 cacheHitsRate 同口径。')
+  process.exit(0)
+}
 
 const SELF = process.argv[2] || './自我'
 const OUT = process.argv[3] || './提示预算.md'
@@ -55,6 +88,7 @@ const out = [
   `**按需检索、不常驻**：规则/记忆索引/主题索引 ≈ ${onDemand} tokens`,
   '',
   '量法：中文 ≈1.6 字/token、英文 ≈4 字符/token，只用于相对比较。',
+  '**这是估算，不是证据**：真实用量看 `--usage`（服务端给的 cacheReadTokens / inputTokens）。',
   '改任何一块之前先跑一次，改完再跑——**没有前后两个数，就不算优化**。',
 ]
 writeFileSync(OUT, out.join('\n') + '\n', 'utf8')
