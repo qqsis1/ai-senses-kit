@@ -34,6 +34,11 @@
 
 **轻量用法（不用账本）**：只跑 `tests` + `tools/verify.mjs` 就够；账本、规则、认识页那套可以完全不碰。
 
+## 适配版本
+
+- `tools/*.mjs`：与宿主版本无关（Node 即可）；
+- `plugins/bili-kb`：**适配 ≤ 0.2.2-rc.1**。用的是早期工具 API（`ctx.tools.register` + JSON Schema）；**DSH 0.2.3 起工具参数 schema 换成 `ParameterSchemaSpec`**，装上会不工作——**判断（索引≠证据）比代码活得久，代码请按你的版本重写**。
+
 ## 目录
 
 ```
