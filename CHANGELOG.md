@@ -61,3 +61,18 @@
 - **新增 `tools/board.mjs`**：给媒体文件出交付看板（时长/分辨率/电平 + 测试/门禁），**只填“已机检”，其余栏留空**。
 - **新增 `docs/08-memory.md`**：账本/规则/认识页的最小实现、门禁、做梦覆盖率、三条“不”。
 - 配套（不在本仓库）：能力清单、做梦脚本、关系层抽取；这些依赖使用者的本地数据，不随库发布。
+
+## v0.4.1 — 2026-12-01（外部评估后修）
+
+来源：一位使用者在他的 DSH 0.2.2-rc.5 上跑了两天，抓出四个真 bug。**都认，都改。**
+
+- **`plugin_scan.mjs` 版本探测**：PATH 缺失时（npx 启动）完全失效 → 改成 **PATH → npx 缓存 → unknown** 三级回退；注明 Windows 上 `cmd /c` 必须分离参数，整行加引号会被 cmd 吃掉。
+- **peer 判定**：不再拿 `react` / `cordis` 这类框架依赖跟 DSH 版本比，**只比 `@deepseek-ai/`、`dsh-` 同线**，其余单列“框架依赖，不参与比对”。
+- **安装脚本识别**：去掉 `build`（它不随 `npm install` 执行），只认 `preinstall/install/postinstall/prepare`。
+- **`prompt_budget.mjs` 加 `--usage`**：直接读 `dsh-usage/usage-ledger.json`，按 **cacheRead/(input+cacheRead)** 算真实命中率；估算只作相对比较，不当判据。
+
+**实测（本机 7 天）**：2,212 次调用，缓存命中 **99.3%**，cacheWrite **0**，成本 32.54。
+
+**同时接受一条修正**：**“省 token”应说成“省上下文窗口占用”**——是否省钱取决于 provider 是否对 cache 写入计费，换一家就不成立。
+
+**README 标注**：`plugins/bili-kb` **适配 ≤ 0.2.2-rc.1**（DSH 0.2.3 起工具参数 schema 变了，装上不工作）。
