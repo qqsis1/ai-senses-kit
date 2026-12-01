@@ -9,7 +9,30 @@ import { homedir } from 'node:os'
 const DSH_HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
 
 const DSH_VERSION = (() => {
-  try { return execFileSync('cmd.exe', ['/c', 'dsh', '--version'], { encoding: 'utf8', timeout: 20000 }).trim().split(/\s+/)[0] } catch { return 'unknown' }
+  if (process.env.DSH_VERSION) return process.env.DSH_VERSION.replace(/^v/, '')
+  // 1) PATH 里有 dsh：注意 cmd /c 必须分离参数，整行加引号会被 cmd 自己吃掉
+  try {
+    const out = execFileSync('cmd.exe', ['/c', 'dsh', '--version'], { encoding: 'utf8', timeout: 20000 })
+    const v = (out.match(/\d+\.\d+\.\d+(?:-[\w.]+)?/) || [])[0]
+    if (v) return v
+  } catch { /* 继续回退 */ }
+  // 2) npx 缓存里的 dsh（npx 启动时 PATH 常常没有 dsh）
+  const npxDirs = [
+    join(homedir(), 'AppData', 'Local', 'npm-cache', '_npx'),
+    join(homedir(), '.npm', '_npx'),
+  ]
+  for (const dir of npxDirs) {
+    if (!existsSync(dir)) continue
+    for (const sub of readdirSync(dir)) {
+      const p = join(dir, sub, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')
+      if (!existsSync(p)) continue
+      try {
+        const j = JSON.parse(readFileSync(p, 'utf8'))
+        if (j.version) return String(j.version).replace(/^v/, '')
+      } catch { /* 下一个 */ }
+    }
+  }
+  return 'unknown'
 })()
 
 const ver = (s) => String(s).replace(/^v/, '').split('.').map(x => parseInt(x, 10) || 0)
@@ -82,10 +105,21 @@ for (const dir of dirs) {
   const range = pkg.engines?.dsh
   console.log(`DSH 要求 ${range || '（未声明）'}｜当前 ${DSH_VERSION}｜${range ? (satisfies(range, DSH_VERSION) ? '✅ 在范围内' : '❌ 不在范围') : '⚠️ 未声明'}`)
   const peers = pkg.peerDependencies || {}
-  console.log('peer:', Object.keys(peers).length ? Object.entries(peers).map(([k, v]) => `${k.replace('@deepseek-ai/', '')}@${v}`).join(' ; ') : '（无）')
+  const dshPeers = Object.entries(peers).filter(([k]) => /^(@deepseek-ai\/|dsh-|@dsh-)/.test(k))
+  const otherPeers = Object.entries(peers).filter(([k]) => !/^(@deepseek-ai\/|dsh-|@dsh-)/.test(k))
+  if (dshPeers.length) {
+    console.log('peer（DSH 线）:', dshPeers.map(([k, v]) => `${k.replace('@deepseek-ai/', '')}@${v}`).join(' ; '))
+    for (const [k, v] of dshPeers) {
+      if (DSH_VERSION !== 'unknown' && !satisfies(v, DSH_VERSION)) console.log(`  ❌ ${k} 钉在 ${v}，当前 DSH ${DSH_VERSION} 不满足`)
+    }
+  } else {
+    console.log('peer（DSH 线）: （无）')
+  }
+  if (otherPeers.length) console.log('peer（框架依赖，不与 DSH 版本比对）:', otherPeers.map(([k, v]) => `${k}@${v}`).join(' ; '))
   console.log('deps:', Object.keys(pkg.dependencies || {}).join(', ') || '（无）')
   const scripts = pkg.scripts || {}
-  const danger = Object.keys(scripts).filter(k => /install|prepare|postinstall|preinstall|build/.test(k))
+  // 只有这几个会在 npm install 时自动执行；build 不会
+  const danger = Object.keys(scripts).filter(k => /^(preinstall|install|postinstall|prepare)$/.test(k))
   console.log('脚本:', Object.keys(scripts).length ? Object.keys(scripts).join(', ') : '（无）', danger.length ? `⚠️ 含 ${danger.join('/')}（安装时可能执行）` : '')
 
   const files = walk(dir)
