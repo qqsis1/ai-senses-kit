@@ -84,7 +84,7 @@ const out = [
   ...rows.filter(r => r.exists).map(r => `| ${r.name} | ${r.chars} | ${r.tokens} |`),
   `| 账本/其他（进门片段） | - | ≈${carry} |`,
   '',
-  `**每轮实际注入（估）**：基线 + 工作台 + 账本片段 ≈ **${always}** tokens`,
+  `**每轮记忆类注入（估，不含工具 schema 与系统提示）**：基线 + 工作台 + 账本片段 ≈ **${always}** tokens`,
   `**按需检索、不常驻**：规则/记忆索引/主题索引 ≈ ${onDemand} tokens`,
   '',
   '量法：中文 ≈1.6 字/token、英文 ≈4 字符/token，只用于相对比较。',
