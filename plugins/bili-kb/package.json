@@ -1,16 +1,49 @@
 {
-  "name": "dsh-bili-kb",
-  "version": "0.2.0",
-  "description": "本地 B 站知识库：先查库里读过的梗概，再决定要不要花钱读原片；读完写回来。",
+  "name": "dsh-watch-notes",
+  "version": "0.3.1",
+  "description": "看过的视频/访谈/课程，记一条带证据的笔记：先查笔记库，命中就不重读原片；读完写回，每条带来源、时间和覆盖程度。",
   "type": "module",
   "main": "index.js",
+  "private": false,
   "license": "MIT",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "engines": {
+      "dsh": ">=0.2.2-rc.1"
     }
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-tools": "*"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "notes",
+    "knowledge-base",
+    "video",
+    "bilibili",
+    "memory"
+  ],
+  "author": "qqsis",
+  "homepage": "https://github.com/qqsis1/ai-senses-kit/tree/main/plugins/bili-kb",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qqsis1/ai-senses-kit.git",
+    "directory": "plugins/bili-kb"
+  },
+  "bugs": {
+    "url": "https://github.com/qqsis1/ai-senses-kit/issues"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "icon.svg"
+  ],
+  "engines": {
+    "node": ">=22"
   }
 }
