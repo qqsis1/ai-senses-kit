@@ -1,12 +1,17 @@
-// 本地知识库存储：默认放在插件目录下的 .bili-kb/videos.jsonl，可用 BILI_KB_DIR 指到别处。
+// 本地知识库存储：D:\feiyujiyi\知识库\videos.jsonl
 // 设计原则：梗概是索引，不是"看过原片"的证据；每条都带来源与时间。
 import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 
-const HERE = dirname(fileURLToPath(import.meta.url))
-export const KB_DIR = process.env.BILI_KB_DIR || join(HERE, '..', '.bili-kb')
-export const KB_FILE = join(KB_DIR, 'videos.jsonl')
+// 数据目录：优先 BILI_KB_DIR；老用户沿用 D:/feiyujiyi/知识库；新用户落到 ~/.dsh/bili-kb
+function pickDir() {
+  if (process.env.BILI_KB_DIR) return process.env.BILI_KB_DIR
+  if (existsSync('D:/feiyujiyi/知识库')) return 'D:/feiyujiyi/知识库'
+  return join(homedir(), '.dsh', 'bili-kb')
+}
+export const KB_DIR = pickDir()
+export const KB_FILE = `${KB_DIR}/videos.jsonl`
 
 export function load() {
   if (!existsSync(KB_FILE)) return new Map()
