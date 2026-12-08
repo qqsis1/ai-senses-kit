@@ -1,10 +1,10 @@
-// dsh-bili-kb —— 本地 B 站知识库
+// dsh-watch-notes —— 本地 B 站笔记/知识库（合并版：四个工具 → 一个 kb(action=…)）
 // 定位：给刷 B 站加一本"自己的笔记本"。先查库，命中就少读；读完把梗概写回来。
 // 边界：梗概只是索引，不是"看过原片"的证据；每条带来源与时间。
-// 不依赖 @deepseek-ai/dsh-tools（profile 不装 optional peer），直接注册普通工具定义。
+// 2026-11-28 合并：kb_find/kb_get/kb_add/kb_stats → kb。旧版备份在同目录 index.js.bak-2026-11-28。
 import { find, get, add, stats, formatFind } from './lib/kb-store.mjs'
 
-export const name = 'dsh-bili-kb'
+export const name = 'dsh-watch-notes'
 export const inject = ['tools']
 
 const textOut = {
@@ -13,78 +13,54 @@ const textOut = {
 }
 
 export function apply(ctx) {
-  const tool = (spec) => ctx.tools.register({ ...spec, output: textOut })
-
-  tool({
-    name: 'kb_find',
-    description: '在本地 B 站知识库里按主题找看过的视频（返回 BV、标题、主题、梗概、来源）。**先查这里，再决定要不要花 token 读原片**。命中不代表看过；引用时必须注明来自知识库。',
+  ctx.tools.register({
+    name: 'kb',
+    description: '本地笔记库：看过的视频/访谈/课程先查（命中就不重读原片）、get 按 ID 取全文、add 写入刚看过的、stats 看总量。B 站用 BV 号，别的来源用自己的 ID。命中不代表看过；引用必须注明来自笔记库。',
     parameters: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: '主题或关键词，比如“镜头语言 分屏 对比”' },
-        limit: { type: 'number', description: '最多返回几条，默认 5' },
-      },
-      required: ['query'],
-      additionalProperties: false,
-    },
-    async execute(args) {
-      const hits = find(args.query, Math.min(Math.max(Number(args.limit) || 5, 1), 10))
-      return { text: formatFind(hits) }
-    },
-  })
-
-  tool({
-    name: 'kb_get',
-    description: '按 BV 号从本地知识库取一条完整记录（含分段摘要、证据字段）。',
-    parameters: { type: 'object', properties: { bvid: { type: 'string', description: 'BV 号' } }, required: ['bvid'], additionalProperties: false },
-    async execute(args) {
-      const e = get(args.bvid)
-      return { text: e ? JSON.stringify(e, null, 2) : `本地库里没有 ${args.bvid}` }
-    },
-  })
-
-  tool({
-    name: 'kb_add',
-    description: '把刚读过的视频写进本地知识库。必填 bvid、summary；建议填 title/up/duration/topics/segments/evidence。evidence 写明来源（字幕/扫描报告/画面）与覆盖程度（full/partial）。',
-    parameters: {
-      type: 'object',
-      properties: {
-        bvid: { type: 'string' },
-        title: { type: 'string' },
-        up: { type: 'string' },
-        duration: { type: 'string' },
-        topics: { type: 'array', items: { type: 'string' } },
-        summary: { type: 'string', description: '100–250 字，写清内容、做法与结论' },
-        segments: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: { start: { type: 'number' }, end: { type: ['number', 'null'] }, title: { type: 'string' }, summary: { type: 'string' } },
-            required: ['title'],
-          },
-        },
+        action: { type: 'string', enum: ['find', 'get', 'add', 'stats'], description: '做什么' },
+        query: { type: 'string', description: 'find 用：主题或关键词' },
+        limit: { type: 'number', description: 'find 用：最多几条（默认 5）' },
+        bvid: { type: 'string', description: 'get/add 用：条目 ID。B 站用 BV 号；别的来源（访谈、课程、文章）可用自己的稳定 ID。' },
+        source: { type: 'string', description: 'add 用（可选）：来源平台或出处，如 bilibili / youtube / 课程名' },
+        title: { type: 'string', description: 'add 用' },
+        up: { type: 'string', description: 'add 用' },
+        duration: { type: 'string', description: 'add 用' },
+        topics: { type: 'array', items: { type: 'string' }, description: 'add 用' },
+        summary: { type: 'string', description: 'add 用：100–250 字，写清内容、做法与结论' },
         evidence: {
           type: 'object',
           properties: { source: { type: 'string' }, coverage: { type: 'string' }, at: { type: 'string' }, watcher: { type: 'string' } },
           required: ['source', 'coverage'],
+          description: 'add 用：来源与覆盖程度',
         },
       },
-      required: ['bvid', 'summary'],
+      required: ['action'],
       additionalProperties: false,
     },
+    output: textOut,
     async execute(args) {
-      const r = add(args)
-      return { text: `写入 ${r.added} 条；库内共 ${r.total} 条。` }
-    },
-  })
-
-  tool({
-    name: 'kb_stats',
-    description: '看本地知识库有多少条、多少条有分段摘要、覆盖了哪些主题。',
-    parameters: { type: 'object', properties: {}, additionalProperties: false },
-    async execute() {
-      const s = stats()
-      return { text: `条目 ${s.total}；有分段摘要 ${s.withSegments}；主题：${s.topics.join('、') || '（无）'}\n最新：${s.latest.map(x => `${x.bvid} ${x.title || ''}`).join(' | ')}` }
+      switch (args.action) {
+        case 'find': {
+          const hits = find(args.query || '', Math.min(Math.max(Number(args.limit) || 5, 1), 10))
+          return { text: formatFind(hits) }
+        }
+        case 'get': {
+          const e = get(args.bvid)
+          return { text: e ? JSON.stringify(e, null, 2) : `本地库里没有 ${args.bvid}` }
+        }
+        case 'add': {
+          const r = add(args)
+          return { text: `写入 ${r.added} 条；库内共 ${r.total} 条。` }
+        }
+        case 'stats': {
+          const s = stats()
+          return { text: `条目 ${s.total}；有分段摘要 ${s.withSegments}；主题：${s.topics.join('、') || '（无）'}\n最新：${s.latest.map(x => `${x.bvid} ${x.title || ''}`).join(' | ')}` }
+        }
+        default:
+          return { text: `不认识的 action：${args.action}（可用 find/get/add/stats）` }
+      }
     },
   })
 }
