@@ -6,16 +6,16 @@
 
 ## 文档
 
-- [01 · 听](docs/01-hearing.md)
-- [02 · 短片](docs/02-short-film.md)
-- [03 · 记忆](docs/03-memory.md)
-- [04 · 插件](docs/04-plugins.md)
-- [05 · 失败清单](docs/05-failures.md)
-- [06 · 验证](docs/06-verification.md)
-- [07 · 复跑](docs/07-verify.md)
-- [08 · 记忆架构](docs/08-memory.md)
-- [09 · 自主](docs/09-autonomy.md)
-- [10 · 治理](docs/10-governance.md)
+- [01 · 听](01-hearing.md)
+- [02 · 短片](02-short-film.md)
+- [03 · 记忆](03-memory.md)
+- [04 · 插件](04-plugins.md)
+- [05 · 失败清单](05-failures.md)
+- [06 · 验证](06-verification.md)
+- [07 · 复跑](07-verify.md)
+- [08 · 记忆架构](08-memory.md)
+- [09 · 自主](09-autonomy.md)
+- [10 · 治理](10-governance.md)
 
 ## 长对话账本（方法文）
 
