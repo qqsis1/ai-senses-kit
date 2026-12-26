@@ -17,6 +17,7 @@ const args = process.argv.slice(2)
 const take = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null }
 const ledgerPath = take('--ledger')
 const selfDir = take('--self')
+const juryPath = take('--jury')
 const PY = (() => {
   const cands = [process.env.PYTHON, 'python', 'py', 'python3',
     join(ROOT, '.venv', 'Scripts', 'python.exe'), join(ROOT, '.venv', 'bin', 'python')].filter(Boolean)
@@ -64,6 +65,17 @@ if (selfDir) {
   const line = (/每轮实际注入[^\n]*/.exec(b.out) || [])[0]
   const num = (/≈ \*\*(\d+)\*\*/.exec(b.out) || [])[1]
   rows.push({ name: '提示预算', ok: b.ok, detail: line ? line.replace(/\*\*/g, '') : '没拿到输出', info: num ? `${num} tokens/轮` : undefined })
+}
+
+// 4) 陪审隔离（可选）：裁决者与提案方/提案方子代理必须无交集
+if (juryPath && PY) {
+  const p = resolve(process.cwd(), juryPath)
+  if (!existsSync(p)) rows.push({ name: '陪审', ok: false, detail: `裁决文件不存在：${p}` })
+  else {
+    const j = run(PY, ['scripts/jury_gate.py', p])
+    const line = j.out.split(/\r?\n/).find((x) => x.startsWith('[PASS]') || x.startsWith('[FAIL]')) || ''
+    rows.push({ name: '陪审', ok: j.ok, detail: line || '没拿到陪审结论' })
+  }
 }
 
 // 输出

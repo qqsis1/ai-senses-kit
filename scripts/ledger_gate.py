@@ -46,6 +46,17 @@ def has_invalid_if(rec: dict) -> bool:
     return "算错的条件" in text or "什么情况下算错" in text
 
 
+def has_revision_signal(rec: dict) -> bool:
+    """改主意时必须留下的“如果这条修订错了，什么信号会暴露它”。
+
+    refute_if 是记忆条目的标准字段；invalid_if / revision_signal 兼容旧写法。
+    """
+    if rec.get("refute_if") or rec.get("invalid_if") or rec.get("revision_signal"):
+        return True
+    text = str(rec.get("text", ""))
+    return "算错的条件" in text or "什么情况下算错" in text
+
+
 def check_line(i: int, line: str):
     line = line.strip()
     if not line:
@@ -73,6 +84,9 @@ def check_line(i: int, line: str):
             return (i, "reject", "对账缺 check_id / refs（追不到被核销的预测）")
     elif kind in VERDICT_KINDS and not has_invalid_if(rec):
         return (i, "reject", "判断类缺失效条件（算错的条件）")
+    # 改主意不能只写“情况已变”：必须留下可暴露这条修订错误的信号。
+    if rec.get("revises") and not has_revision_signal(rec):
+        return (i, "reject", "修订缺 refute_if（如果这条修订错了，什么信号会暴露）")
     if not has_evidence(rec):
         return (i, "note", "缺证据指针（refs/依据）；可写入但要标记")
     return (i, "pass", "")

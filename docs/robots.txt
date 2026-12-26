@@ -1,0 +1,34 @@
+﻿# AI crawler / agent opt-out for this site.
+# Keep this file at the origin root for standards-compliant crawlers.
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: Claude-Agent
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: anthropicbot
+Disallow: /
+
+User-agent: claude-code
+Disallow: /
+
+User-agent: claude-cli
+Disallow: /
+
+User-agent: claude-desktop
+Disallow: /
+
+User-agent: claude-mcp
+Disallow: /

@@ -42,6 +42,29 @@ class GateTest(unittest.TestCase):
         r = ledger_gate.check_line(1, "{not json")
         self.assertEqual(r[1], "reject")
 
+    def test_revision_without_signal_rejected(self):
+        r = verdict(1, {
+            "kind": "revise", "text": "旧办法不再用。", "revises": "old-1",
+            "why_changed": "情况变了", "refs": ["x"],
+        })
+        self.assertEqual(r[1], "reject")
+
+    def test_revision_with_refute_if_passes(self):
+        r = verdict(1, {
+            "kind": "revise", "text": "旧办法不再用。", "revises": "old-1",
+            "refute_if": "如果旧办法在新环境下连续三次通过，就撤回这次修订。",
+            "refs": ["x"],
+        })
+        self.assertEqual(r[1], "pass")
+
+    def test_revision_with_invalid_if_passes(self):
+        r = verdict(1, {
+            "kind": "revise", "text": "旧判断不再成立。", "revises": "old-2",
+            "invalid_if": "出现反例：旧判断在新样本上仍然成立。",
+            "refs": ["x"],
+        })
+        self.assertEqual(r[1], "pass")
+
 
 if __name__ == "__main__":
     unittest.main()

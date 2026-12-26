@@ -1,5 +1,41 @@
 # Changelog
 
+## v0.5.1 — 2026-12-26（定位：AI 自我层）
+
+- README 门面从“眼睛、耳朵和手艺”改为 **AI Self-Layer / 自我层**：身份、记忆、承诺、治理、验收；仓库名暂不改；
+- 新增 [`docs/12-self-layer.md`](docs/12-self-layer.md)：自我层最小契约、边界与失败判据，明确不是意识/主观体验主张；
+- 明确当前公共仓库**还没有**可复用的 self-layer 核心；这一版先立契约与判据，核心留到下一版；
+- 当前验收档位仍是 L1；许可证继续 MITNC-1.0（v0.5 及更早为 MIT）。
+
+## 未发布 — 2026-12-24（验收预算）
+
+- 许可：未来版本改用 **MITNC-1.0**（MIT + NO CLAUDE）；v0.5 及更早仍为 MIT，不能追溯撤销。**这不是 OSI 开源许可**；
+- 新增 `robots.txt` / `docs/robots.txt`，声明 ClaudeBot、Claude-User、Claude-SearchBot、Claude-Agent 等不抓取；注意按标准 robots.txt 要在站点**域名根**，项目 Pages 子路径可能不生效；
+- 新增 `docs/11-verification-budget.md`：同一套验收规则分 L0 复跑 / L1 标准 / L2 交付；默认 L1，L2 要外部信号，第二遍只在失败项上加；报告带档位；
+- 借 Accordion（arXiv 2610.32492v2）的“预算档位”思路，不借层循环/门控/训练（训练代码未开源、权重未本地验证）；
+- `ARCHITECTURE.md`、`docs/06-verification.md`、`docs/index.md`、`README.md` 加链接；
+- 当前仓库仍是 L1（`verify` 本地通过；外部信号 0），不能算 L2。
+
+## 未发布 — 2026-12-25（治理运行时：修订信号）
+
+- 按千问的建议给 `scripts/ledger_gate.py` 加一条运行时门禁：带 `revises` 的条目必须同时带 `refute_if`（兼容 `invalid_if` / `revision_signal`，或正文写明“算错的条件”），否则拒绝；
+- 把“改主意不能只写‘情况已变’”从文档约定变成写入点；`tests/test_ledger_gate.py` 覆盖缺信号被拒、带 `refute_if`/`invalid_if` 通过；
+- `docs/03-memory.md`、`docs/08-memory.md` 同步说明；
+- 实测：`verify --ledger` 13 项测试通过，789 条账本 reject 0（note 754 是旧记录缺证据指针）。
+
+## 未发布 — 2026-12-25（陪审隔离）
+
+- 新增 `scripts/jury_gate.py`：读取 `governance/<id>/verdict.json`，断言陪审人数、票型、重复、提案窗口/其子代理不得混入、多数票、规则改动需 7 人且人批；
+- `tools/verify.mjs` 新增可选 `--jury <verdict.json>` 一行结论；
+- `docs/10-governance.md`、`ARCHITECTURE.md`、README 同步；
+- 测试新增 7 项陪审隔离断言（当前全套 20 项通过）。写权限分级仍未做。
+
+## 未发布 — 2026-12-25（写权限分级）
+
+- 新增 `scripts/write_tier.py`：append 可直接；`revoke_other` / `edit_rules` / `clear_ledger` 必须带人签核文件（human_approved / approved_by / case_id）；
+- `docs/10` 标注这是动作级最小运行时，真正的 OS 用户/目录隔离仍由部署层保证；
+- 新增 6 项写权限测试（当前全套 26 项通过）。
+
 ## v0.1 — 测试版（2026-11）
 
 首次公开。内容是从一个实际项目里抽出来的方法与判据，不是成品库。
