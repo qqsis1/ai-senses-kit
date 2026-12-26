@@ -4,18 +4,21 @@
 
 仓库名仍为 `ai-senses-kit`，先不改，避免断链接。
 
+**状态（v0.5.2）**：契约与判据已定；可复用的 self-layer 核心还没搬进仓库，下一版先做“承诺”这块。完整文档索引见 [`docs/index.md`](docs/index.md)。
+
 一个主张：**能被别人复核的部分才算数，剩下的叫转述。**
 
 **没跑过？先看 [5 分钟快速开始](docs/00-quickstart.md)。**
 
-几条支撑线（编号与 `docs/` 文件一一对应；它们服务于自我层，不是自我本身）：
+五层接口（完整文档索引见 [`docs/index.md`](docs/index.md)；它们服务于自我层，不是自我本身）：
 
-1. **[独立验收](docs/06-verification.md)**：先写死条件、至少一个信号不在被验方手里、结论带证据指针；上下界怎么记；字幕/画面/音频三向核对。
-2. **听觉**：本地转写、节拍、和弦、结构分析，以及**哪些数字不能信**；
-3. **短片**：用 ffmpeg + TTS + 自算配乐，把一堆素材剪成 20–60 秒的成片；
-4. **记忆**：一个 append-only 的账本，让"判断"可以被以后对质；
-5. **插件**：同包合并可行、跨包聚合会死锁的实测结论；
-6. **失败清单**：脱敏后的十条规则。
+1. **感官**：听觉与短片——本地转写、节拍/结构、ffmpeg + TTS；[01 听](docs/01-hearing.md)、[02 短片](docs/02-short-film.md)；
+2. **记忆**：append-only 账本、预测对账、修订留痕；[03 记忆](docs/03-memory.md)、[08 记忆架构](docs/08-memory.md)；
+3. **治理**：提案 / 独立陪审 / 只追加的处置；[10 治理](docs/10-governance.md)；
+4. **验收**：方法见 [06 验证](docs/06-verification.md)，复跑操作见 [07 复跑](docs/07-verify.md)，预算档位见 [11 验收预算](docs/11-verification-budget.md)；
+5. **发布**：五件套、版本与变更；[README](README.md)、[CHANGELOG](CHANGELOG.md)。
+
+插件与失败清单是支撑材料：[04 插件](docs/04-plugins.md)、[05 失败清单](docs/05-failures.md)。
 
 每条都尽量给出**判据**，而不是结论。判据的意思是：什么情况下这条算错。
 
@@ -151,7 +154,7 @@ PYTHON=/path/to/python node tools/verify.mjs --ledger 你的账本.jsonl --self 
 python scripts/ledger_gate.py <你的账本.jsonl>
 
 # 2) 测试：不需要 ffmpeg/视频
-python -m unittest discover -s tests        # 应为 Ran 10 tests ... OK
+python -m unittest discover -s tests        # 应为 Ran 26 tests ... OK
 
 # 3) 提示预算：改提示前后的两个数
 node tools/prompt_budget.mjs <自我目录>
