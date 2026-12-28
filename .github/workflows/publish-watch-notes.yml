@@ -1,0 +1,50 @@
+name: Publish dsh-watch-notes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugins/bili-kb
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Ensure npm supports trusted publishing
+        run: npm install -g npm@latest
+
+      - name: Show tool versions
+        run: node -v && npm -v
+
+      - name: Check package syntax
+        run: node --check index.js
+
+      - name: Check package contents
+        run: npm pack --dry-run
+
+      - name: Skip if this version is already on npm
+        id: check
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "dsh-watch-notes@$VERSION" version >/dev/null 2>&1; then
+            echo "dsh-watch-notes@$VERSION is already published; skipping."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish with trusted publishing
+        if: steps.check.outputs.publish == 'true'
+        run: npm publish --access public --provenance
