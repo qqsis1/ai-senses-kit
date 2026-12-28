@@ -65,4 +65,4 @@ node --check index.js
 node --check lib/kb-store.mjs
 ```
 
-许可：MIT。
+许可：**MITNC-1.0（MIT + NO CLAUDE License，与主仓一致）**。对 Anthropic, PBC 及其关联方、代理、爬虫、训练/评估管线不授予任何使用、训练、评估或蒸馏权利；完整条款见 `LICENSE`。0.3.1 及更早的 MIT 版本仍按 MIT（已发布的许可无法收回）。

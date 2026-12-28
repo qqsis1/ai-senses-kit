@@ -1,11 +1,11 @@
 {
   "name": "dsh-watch-notes",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "看过的视频/访谈/课程，记一条带证据的笔记：先查笔记库，命中就不重读原片；读完写回，每条带来源、时间和覆盖程度。",
   "type": "module",
   "main": "index.js",
   "private": false,
-  "license": "MIT",
+  "license": "LicenseRef-MITNC-1.0",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
